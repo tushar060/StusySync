@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand / Accent Colors -->
+    <color name="primary_blue">#1976D2</color>
+    <color name="primary_blue_dark">#0D47A1</color>
+    <color name="primary_blue_light">#E3F2FD</color>
+    <color name="accent_blue">#2196F3</color>
+
+    <!-- Neutrals -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="background_light">#F8F9FA</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#666666</color>
+    <color name="text_hint">#9E9E9E</color>
+    <color name="divider">#E0E0E0</color>
+    <color name="input_stroke">#D0D7DE</color>
+
+    <!-- Status Colors -->
+    <color name="status_pending">#F57C00</color>
+    <color name="status_pending_light">#FFF3E0</color>
+    <color name="status_accepted">#2E7D32</color>
+    <color name="status_accepted_light">#E8F5E9</color>
+    <color name="status_rejected">#C62828</color>
+    <color name="status_rejected_light">#FFEBEE</color>
+    <color name="error_red">#D32F2F</color>
+</resources>
