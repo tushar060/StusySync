@@ -12,15 +12,26 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.studysync.R;
 import com.example.studysync.model.LearningRequest;
+import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class SentRequestsAdapter extends RecyclerView.Adapter<SentRequestsAdapter.ViewHolder> {
 
+    public interface OnChatClickListener {
+        void onChat(LearningRequest request);
+    }
+
     private final List<LearningRequest> requests = new ArrayList<>();
+    private final OnChatClickListener chatClickListener;
 
     public SentRequestsAdapter() {
+        this(null);
+    }
+
+    public SentRequestsAdapter(OnChatClickListener chatClickListener) {
+        this.chatClickListener = chatClickListener;
     }
 
     public void setRequests(List<LearningRequest> newRequests) {
@@ -50,19 +61,27 @@ public class SentRequestsAdapter extends RecyclerView.Adapter<SentRequestsAdapte
         if (LearningRequest.STATUS_ACCEPTED.equalsIgnoreCase(status)) {
             holder.tvSentStatus.setBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_accepted_light));
             holder.tvSentStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_accepted));
-            holder.tvSentMessage.setText("Your request was accepted! You can now contact your teacher directly via email:");
+            holder.tvSentMessage.setText("Your request was accepted! You can now contact your teacher directly via email or chat:");
             holder.layoutTeacherContact.setVisibility(View.VISIBLE);
             holder.tvTeacherEmail.setText(req.getTeacherEmail());
+            holder.btnChat.setVisibility(View.VISIBLE);
+            holder.btnChat.setOnClickListener(v -> {
+                if (chatClickListener != null) {
+                    chatClickListener.onChat(req);
+                }
+            });
         } else if (LearningRequest.STATUS_REJECTED.equalsIgnoreCase(status)) {
             holder.tvSentStatus.setBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_rejected_light));
             holder.tvSentStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_rejected));
             holder.tvSentMessage.setText("Your request was rejected by the teacher. You may explore other teaching posts.");
             holder.layoutTeacherContact.setVisibility(View.GONE);
+            holder.btnChat.setVisibility(View.GONE);
         } else { // Pending
             holder.tvSentStatus.setBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_pending_light));
             holder.tvSentStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_pending));
             holder.tvSentMessage.setText("This request is currently awaiting teacher approval.");
             holder.layoutTeacherContact.setVisibility(View.GONE);
+            holder.btnChat.setVisibility(View.GONE);
         }
     }
 
@@ -74,6 +93,7 @@ public class SentRequestsAdapter extends RecyclerView.Adapter<SentRequestsAdapte
     static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvSentSubject, tvSentStatus, tvSentTeacher, tvSentMessage, tvTeacherEmail;
         LinearLayout layoutTeacherContact;
+        MaterialButton btnChat;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -83,6 +103,7 @@ public class SentRequestsAdapter extends RecyclerView.Adapter<SentRequestsAdapte
             tvSentMessage = itemView.findViewById(R.id.tvSentMessage);
             tvTeacherEmail = itemView.findViewById(R.id.tvTeacherEmail);
             layoutTeacherContact = itemView.findViewById(R.id.layoutTeacherContact);
+            btnChat = itemView.findViewById(R.id.btnChat);
         }
     }
 }

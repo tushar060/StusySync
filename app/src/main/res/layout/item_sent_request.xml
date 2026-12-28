@@ -104,5 +104,23 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Chat Button (Only visible when Accepted) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnChat"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/primary_blue"
+            android:text="Chat"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:cornerRadius="10dp"
+            app:icon="@drawable/ic_chat"
+            app:iconGravity="textStart"
+            app:iconTint="@color/white" />
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

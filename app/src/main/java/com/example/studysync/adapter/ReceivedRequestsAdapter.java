@@ -22,6 +22,7 @@ public class ReceivedRequestsAdapter extends RecyclerView.Adapter<ReceivedReques
     public interface OnRequestActionListener {
         void onAccept(LearningRequest request, int position);
         void onReject(LearningRequest request, int position);
+        void onChat(LearningRequest request);
     }
 
     private final List<LearningRequest> requests = new ArrayList<>();
@@ -65,19 +66,27 @@ public class ReceivedRequestsAdapter extends RecyclerView.Adapter<ReceivedReques
         if (LearningRequest.STATUS_ACCEPTED.equalsIgnoreCase(status)) {
             holder.tvReceivedStatus.setBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_accepted_light));
             holder.tvReceivedStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_accepted));
-            // Show email
+            // Show email and Chat button
             holder.layoutRequesterEmail.setVisibility(View.VISIBLE);
             holder.tvRequesterEmail.setText("Contact: " + req.getRequesterEmail());
+            holder.btnChat.setVisibility(View.VISIBLE);
+            holder.btnChat.setOnClickListener(v -> {
+                if (actionListener != null) {
+                    actionListener.onChat(req);
+                }
+            });
             holder.layoutActionButtons.setVisibility(View.GONE);
         } else if (LearningRequest.STATUS_REJECTED.equalsIgnoreCase(status)) {
             holder.tvReceivedStatus.setBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_rejected_light));
             holder.tvReceivedStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_rejected));
             holder.layoutRequesterEmail.setVisibility(View.GONE);
+            holder.btnChat.setVisibility(View.GONE);
             holder.layoutActionButtons.setVisibility(View.GONE);
         } else { // Pending
             holder.tvReceivedStatus.setBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_pending_light));
             holder.tvReceivedStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_pending));
             holder.layoutRequesterEmail.setVisibility(View.GONE);
+            holder.btnChat.setVisibility(View.GONE);
             holder.layoutActionButtons.setVisibility(View.VISIBLE);
 
             holder.btnAccept.setOnClickListener(v -> {
@@ -102,7 +111,7 @@ public class ReceivedRequestsAdapter extends RecyclerView.Adapter<ReceivedReques
     static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvRequesterName, tvReceivedSubject, tvReceivedStatus, tvRequesterEmail;
         LinearLayout layoutRequesterEmail, layoutActionButtons;
-        MaterialButton btnAccept, btnReject;
+        MaterialButton btnAccept, btnReject, btnChat;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -114,6 +123,7 @@ public class ReceivedRequestsAdapter extends RecyclerView.Adapter<ReceivedReques
             layoutActionButtons = itemView.findViewById(R.id.layoutActionButtons);
             btnAccept = itemView.findViewById(R.id.btnAccept);
             btnReject = itemView.findViewById(R.id.btnReject);
+            btnChat = itemView.findViewById(R.id.btnChat);
         }
     }
 }

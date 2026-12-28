@@ -1,5 +1,6 @@
 package com.example.studysync.ui.request;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
@@ -14,6 +15,7 @@ import com.example.studysync.R;
 import com.example.studysync.adapter.ReceivedRequestsAdapter;
 import com.example.studysync.database.DatabaseHelper;
 import com.example.studysync.model.LearningRequest;
+import com.example.studysync.ui.chat.ChatActivity;
 import com.example.studysync.util.SessionManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -74,9 +76,23 @@ public class ReceivedRequestsActivity extends AppCompatActivity {
             public void onReject(LearningRequest request, int position) {
                 showRejectConfirmation(request, position);
             }
+
+            @Override
+            public void onChat(LearningRequest request) {
+                openChat(request);
+            }
         });
         rvReceivedRequests.setLayoutManager(new LinearLayoutManager(this));
         rvReceivedRequests.setAdapter(adapter);
+    }
+
+    private void openChat(LearningRequest request) {
+        Intent intent = new Intent(this, ChatActivity.class);
+        intent.putExtra(ChatActivity.EXTRA_REQUEST_ID, request.getRequestId());
+        intent.putExtra(ChatActivity.EXTRA_OTHER_NAME, request.getRequesterName());
+        intent.putExtra(ChatActivity.EXTRA_OTHER_EMAIL, request.getRequesterEmail());
+        intent.putExtra(ChatActivity.EXTRA_SUBJECT, request.getSubject());
+        startActivity(intent);
     }
 
     private void loadRequests() {

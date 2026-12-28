@@ -1,5 +1,6 @@
 package com.example.studysync.ui.request;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
@@ -13,6 +14,7 @@ import com.example.studysync.R;
 import com.example.studysync.adapter.SentRequestsAdapter;
 import com.example.studysync.database.DatabaseHelper;
 import com.example.studysync.model.LearningRequest;
+import com.example.studysync.ui.chat.ChatActivity;
 import com.example.studysync.util.SessionManager;
 
 import java.util.List;
@@ -62,9 +64,18 @@ public class SentRequestsActivity extends AppCompatActivity {
     }
 
     private void setupRecyclerView() {
-        adapter = new SentRequestsAdapter();
+        adapter = new SentRequestsAdapter(this::openChat);
         rvSentRequests.setLayoutManager(new LinearLayoutManager(this));
         rvSentRequests.setAdapter(adapter);
+    }
+
+    private void openChat(LearningRequest request) {
+        Intent intent = new Intent(this, ChatActivity.class);
+        intent.putExtra(ChatActivity.EXTRA_REQUEST_ID, request.getRequestId());
+        intent.putExtra(ChatActivity.EXTRA_OTHER_NAME, request.getTeacherName());
+        intent.putExtra(ChatActivity.EXTRA_OTHER_EMAIL, request.getTeacherEmail());
+        intent.putExtra(ChatActivity.EXTRA_SUBJECT, request.getSubject());
+        startActivity(intent);
     }
 
     private void loadRequests() {

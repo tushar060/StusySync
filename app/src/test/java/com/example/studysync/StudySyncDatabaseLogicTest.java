@@ -3,6 +3,7 @@ package com.example.studysync;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
+import com.example.studysync.model.ChatMessage;
 import com.example.studysync.model.LearningRequest;
 import com.example.studysync.model.Student;
 import com.example.studysync.model.TeachingPost;
@@ -63,5 +64,17 @@ public class StudySyncDatabaseLogicTest {
         assertEquals(64, hashed.length());
         assertTrue(PasswordUtils.verifyPassword(original, hashed));
         assertFalse(PasswordUtils.verifyPassword("wrongPassword", hashed));
+    }
+
+    @Test
+    public void testChatMessageModel() {
+        long now = System.currentTimeMillis();
+        ChatMessage msg = new ChatMessage(1, 5, 10, "Alan Turing", "Hello! When would you like to study?", now);
+        assertEquals(1, msg.getMessageId());
+        assertEquals(5, msg.getRequestId());
+        assertEquals(10, msg.getSenderId());
+        assertEquals("Alan Turing", msg.getSenderName());
+        assertEquals("Hello! When would you like to study?", msg.getMessageText());
+        assertEquals(now, msg.getSentAt());
     }
 }

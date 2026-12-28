@@ -12,7 +12,7 @@ import com.example.studysync.util.PasswordUtils;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "studysync.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     // Table: Students
     public static final String TABLE_STUDENTS = "Students";
@@ -41,6 +41,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_REQ_STUDENT_ID = "requester_id";
     public static final String COL_STATUS = "status"; // Pending, Accepted, Rejected
     public static final String COL_REQ_CREATED_AT = "created_at";
+
+    // Table: ChatMessages
+    public static final String TABLE_CHAT_MESSAGES = "ChatMessages";
+    public static final String COL_MESSAGE_ID = "message_id";
+    public static final String COL_CHAT_REQUEST_ID = "request_id";
+    public static final String COL_CHAT_SENDER_ID = "sender_id";
+    public static final String COL_MESSAGE_TEXT = "message_text";
+    public static final String COL_SENT_AT = "sent_at";
 
     private static DatabaseHelper instance;
 
@@ -99,14 +107,34 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "FOREIGN KEY (" + COL_REQ_STUDENT_ID + ") REFERENCES " + TABLE_STUDENTS + "(" + COL_STUDENT_ID + ") ON DELETE CASCADE"
                 + ");";
         db.execSQL(createRequestsTable);
+
+        // Create ChatMessages table
+        String createChatMessagesTable = "CREATE TABLE IF NOT EXISTS " + TABLE_CHAT_MESSAGES + " ("
+                + COL_MESSAGE_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_CHAT_REQUEST_ID + " INTEGER NOT NULL, "
+                + COL_CHAT_SENDER_ID + " INTEGER NOT NULL, "
+                + COL_MESSAGE_TEXT + " TEXT NOT NULL, "
+                + COL_SENT_AT + " INTEGER NOT NULL, "
+                + "FOREIGN KEY (" + COL_CHAT_REQUEST_ID + ") REFERENCES " + TABLE_REQUESTS + "(" + COL_REQUEST_ID + ") ON DELETE CASCADE, "
+                + "FOREIGN KEY (" + COL_CHAT_SENDER_ID + ") REFERENCES " + TABLE_STUDENTS + "(" + COL_STUDENT_ID + ") ON DELETE CASCADE"
+                + ");";
+        db.execSQL(createChatMessagesTable);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_REQUESTS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_POSTS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_STUDENTS);
-        onCreate(db);
+        if (oldVersion < 2) {
+            String createChatMessagesTable = "CREATE TABLE IF NOT EXISTS " + TABLE_CHAT_MESSAGES + " ("
+                    + COL_MESSAGE_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + COL_CHAT_REQUEST_ID + " INTEGER NOT NULL, "
+                    + COL_CHAT_SENDER_ID + " INTEGER NOT NULL, "
+                    + COL_MESSAGE_TEXT + " TEXT NOT NULL, "
+                    + COL_SENT_AT + " INTEGER NOT NULL, "
+                    + "FOREIGN KEY (" + COL_CHAT_REQUEST_ID + ") REFERENCES " + TABLE_REQUESTS + "(" + COL_REQUEST_ID + ") ON DELETE CASCADE, "
+                    + "FOREIGN KEY (" + COL_CHAT_SENDER_ID + ") REFERENCES " + TABLE_STUDENTS + "(" + COL_STUDENT_ID + ") ON DELETE CASCADE"
+                    + ");";
+            db.execSQL(createChatMessagesTable);
+        }
     }
 
     // ==========================================
@@ -486,7 +514,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public java.util.List<com.example.studysync.model.LearningRequest> getSentRequests(int requesterId) {
         java.util.List<com.example.studysync.model.LearningRequest> list = new java.util.ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
-        String query = "SELECT r.*, p." + COL_SUBJECT + ", "
+        String query = "SELECT r.*, p." + COL_SUBJECT + ", p." + COL_POST_STUDENT_ID + ", "
                 + "t." + COL_STUDENT_NAME + " AS teacher_name, t." + COL_STUDENT_EMAIL + " AS teacher_email "
                 + "FROM " + TABLE_REQUESTS + " r "
                 + "INNER JOIN " + TABLE_POSTS + " p ON r." + COL_REQ_POST_ID + " = p." + COL_POST_ID + " "
@@ -506,6 +534,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 req.setSubject(cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT)));
                 req.setTeacherName(cursor.getString(cursor.getColumnIndexOrThrow("teacher_name")));
                 req.setTeacherEmail(cursor.getString(cursor.getColumnIndexOrThrow("teacher_email")));
+                req.setTeacherStudentId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_POST_STUDENT_ID)));
                 list.add(req);
             }
             cursor.close();
@@ -589,5 +618,54 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "Arrays, Linked Lists, Stacks, Queues, Binary Trees",
                 "Visual walkthroughs and algorithm analysis with asymptotic runtime explanations.",
                 "Wednesday, Saturday", "5:00 PM - 7:00 PM", "Offline");
+    }
+
+    // ==========================================
+    // Phase 5: Two-Person Chat for Accepted Requests
+    // ==========================================
+
+    /**
+     * Inserts a new chat message for an accepted learning request.
+     */
+    public long sendChatMessage(int requestId, int senderId, String messageText) {
+        if (messageText == null || messageText.trim().isEmpty()) {
+            return -1;
+        }
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_CHAT_REQUEST_ID, requestId);
+        values.put(COL_CHAT_SENDER_ID, senderId);
+        values.put(COL_MESSAGE_TEXT, messageText.trim());
+        values.put(COL_SENT_AT, System.currentTimeMillis());
+        return db.insert(TABLE_CHAT_MESSAGES, null, values);
+    }
+
+    /**
+     * Retrieves all chat messages for a learning request ordered chronologically.
+     */
+    public java.util.List<com.example.studysync.model.ChatMessage> getChatMessages(int requestId) {
+        java.util.List<com.example.studysync.model.ChatMessage> messages = new java.util.ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT m.*, s." + COL_STUDENT_NAME + " AS sender_name "
+                + "FROM " + TABLE_CHAT_MESSAGES + " m "
+                + "INNER JOIN " + TABLE_STUDENTS + " s ON m." + COL_CHAT_SENDER_ID + " = s." + COL_STUDENT_ID + " "
+                + "WHERE m." + COL_CHAT_REQUEST_ID + " = ? "
+                + "ORDER BY m." + COL_SENT_AT + " ASC, m." + COL_MESSAGE_ID + " ASC";
+
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(requestId)});
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                com.example.studysync.model.ChatMessage msg = new com.example.studysync.model.ChatMessage();
+                msg.setMessageId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_MESSAGE_ID)));
+                msg.setRequestId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_CHAT_REQUEST_ID)));
+                msg.setSenderId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_CHAT_SENDER_ID)));
+                msg.setSenderName(cursor.getString(cursor.getColumnIndexOrThrow("sender_name")));
+                msg.setMessageText(cursor.getString(cursor.getColumnIndexOrThrow(COL_MESSAGE_TEXT)));
+                msg.setSentAt(cursor.getLong(cursor.getColumnIndexOrThrow(COL_SENT_AT)));
+                messages.add(msg);
+            }
+            cursor.close();
+        }
+        return messages;
     }
 }
